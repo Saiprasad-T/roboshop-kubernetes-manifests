@@ -10,7 +10,7 @@ metadata:
     tier: backend
 
 spec: #deployment set defination
-  replicas: 2
+  replicas: 4
 
   selector:
     matchLabels:
