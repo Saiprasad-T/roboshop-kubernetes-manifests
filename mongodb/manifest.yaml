@@ -1,0 +1,72 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb
+  namespace: roboshop
+  labels:
+    app: mongodb
+    project: roboshop
+    tier: db
+
+spec: #deployment set defination
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mongodb
+      project: roboshop
+      tier: db
+
+  template:  #pod defination
+    metadata:
+      labels:
+        app: mongodb
+        project: roboshop
+        tier: db
+
+    spec:   #container defination
+      containers:
+        - name: mongodb
+          image: saidevops0928/mongodb:1.0.0
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 27017
+
+          envFrom:
+            - configMapRef:
+                name: mongodb-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            tcpSocket:
+              port: 27017
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          readinessProbe:
+            tcpSocket:
+              port: 27017
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+      # affinity:
+      #   podAffinity:
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #       - weight: 100
+      #         podAffinityTerm:
+      #           topologyKey: kubernetes.io/hostname
+      #           labelSelector:
+      #             matchLabels:
+      #               app: mongodb

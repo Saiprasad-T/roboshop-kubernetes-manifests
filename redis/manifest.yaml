@@ -1,0 +1,77 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: roboshop
+  labels:
+    app: redis
+    project: roboshop
+    tier: db
+
+spec: #deployment set defination
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: redis
+      project: roboshop
+      tier: db
+
+  template:  #pod defination
+    metadata:
+      labels:
+        app: redis
+        project: roboshop
+        tier: db
+
+    spec:   #container defination
+      containers:
+        - name: redis
+          image: saidevops0928/redis:1.0.0
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 6379
+
+          envFrom:
+            - configMapRef:
+                name: redis-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            tcpSocket:
+              port: 6379
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          startupProbe:
+            tcpSocket:
+              port: 6379
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+
+          readinessProbe:
+            tcpSocket:
+              port: 6379
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+      # affinity:
+      #   podAffinity:
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #       - weight: 100
+      #         podAffinityTerm:
+      #           topologyKey: kubernetes.io/hostname
+      #           labelSelector:
+      #             matchLabels:
+      #               app: redis

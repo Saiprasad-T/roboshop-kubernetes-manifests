@@ -1,0 +1,72 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq
+  namespace: roboshop
+  labels:
+    app: rabbitmq
+    project: roboshop
+    tier: db
+
+spec: #deployment set defination
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: rabbitmq
+      project: roboshop
+      tier: db
+
+  template:  #pod defination
+    metadata:
+      labels:
+        app: rabbitmq
+        project: roboshop
+        tier: db
+
+    spec:   #container defination
+      containers:
+        - name: rabbitmq
+          image: saidevops0928/rabbitmq:1.0.0
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 5672
+
+          envFrom:
+            - configMapRef:
+                name: rabbitmq-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            tcpSocket:
+              port: 5672
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          readinessProbe:
+            tcpSocket:
+              port: 5672
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+      # affinity:
+      #   podAffinity:
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #       - weight: 100
+      #         podAffinityTerm:
+      #           topologyKey: kubernetes.io/hostname
+      #           labelSelector:
+      #             matchLabels:
+      #               app: rabbitmq
