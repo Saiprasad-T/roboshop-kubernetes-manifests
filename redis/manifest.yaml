@@ -33,10 +33,6 @@ spec: #deployment set defination
 
           ports:
             - containerPort: 6379
-
-          envFrom:
-            - configMapRef:
-                name: redis-config
           resources:
             requests:
               cpu: "100m"
