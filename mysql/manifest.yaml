@@ -39,7 +39,7 @@ spec: #deployment set defination
                 name: mysql-config
           resources:
             requests:
-              cpu: "250"
+              cpu: "250m"
               memory: "512Mi"
             limits:
               cpu: "1000m"
