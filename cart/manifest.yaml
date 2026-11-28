@@ -26,6 +26,7 @@ spec: #deployment set defination
         tier: backend
 
     spec:   #container defination
+      enableServiceLinks: false
       containers:
         - name: cart
           image: saidevops0928/cart:1.0.0
